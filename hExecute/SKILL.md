@@ -211,11 +211,11 @@ To escalate:
    > ---
    > *Escalated by /hExecute - needs /oPlan review*
 
-2. Add the `tdd-escalation` label to the issue. Create it first if the repo does not have it yet (a no-op if it already exists):
+2. Add the `agent-escalation` label to the issue. Create it first if the repo does not have it yet (a no-op if it already exists):
 
    ```bash
-   gh label create tdd-escalation --color F9D0C4 --description "hExecute/sExecute hit a blocker; needs /oPlan review" 2>/dev/null || true
-   gh issue edit <N> --add-label tdd-escalation
+   gh label create agent-escalation --color D4C5F9 --description "An executor hit a blocker; the plan needs revising" 2>/dev/null || true
+   gh issue edit <N> --add-label agent-escalation
    ```
 
 If an escalation `gh` call itself fails, still report the escalation text to the user — that is the only way out left, so do not loop on it.
@@ -228,9 +228,9 @@ This skill may run under `claude -p` or a dispatcher with no human to answer. Th
 
 - There is nobody to ask. When blocked, post the escalation comment and stop. Never wait for input.
 - When the current branch is `agent/<role>/issue-<N>` or `issue-<N>/task-…`, work on it and never create, switch or delete a branch. Step 2's `git checkout -B` fallback applies only off those branches.
-- Set only the result label this skill owns: `tdd-escalation`. `tdd-plan-ready` belongs to the planner; any `agent-*` label and `needs-human` belong to whoever dispatched you.
+- Set only the result label this skill owns: `agent-escalation`. `human-approve-plan` belongs to the planner; any `agent-*` label and `human-unblock` belong to whoever dispatched you.
 - Never merge.
-- Finish by leaving the artifact the caller checks for: a ticked checkbox in the plan comment, a `tdd-escalation` label, or an open PR from `/create-pr <N>`.
+- Finish by leaving the artifact the caller checks for: a ticked checkbox in the plan comment, an `agent-escalation` label, or an open PR from `/create-pr <N>`.
 
 ## Loop Continuation
 

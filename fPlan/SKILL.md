@@ -139,7 +139,7 @@ This skill runs against the current checkout and creates no branch. Check out th
    - the tasks span several layers or modules (more than one of model, service, provider, screen), or more than one task edits the same file in non-mechanical ways;
    - a task changes an existing abstraction or interface beyond a rename or a line-for-line copy, or forces its implementers or callers to change;
    - a task's correctness depends on ordering, concurrency, async state or persistence;
-   - this is a revision after a `tdd-escalation` and the most recent `### Escalation Required` comment is signed `*Escalated by /hExecute …*` (see Escalation Handling). Older escalations in the issue's history do not count.
+   - this is a revision after an `agent-escalation` and the most recent `### Escalation Required` comment is signed `*Escalated by /hExecute …*` (see Escalation Handling). Older escalations in the issue's history do not count.
    Otherwise choose `/hExecute`. The reason names the task(s) that decided it (`tasks 3–5 refactor a cross-module interface`; `all tasks are single-file edits with plain assertions`). Use the same executor in the section, the footer and the Output step.
 
 5. **Post Plan to GitHub:**
@@ -216,8 +216,8 @@ This skill runs against the current checkout and creates no branch. Check out th
    Create the label if the repo does not have it yet (a no-op if it already exists), then add it:
 
    ```bash
-   gh label create tdd-plan-ready --color F9D0C4 --description "oPlan/fPlan posted a TDD plan; ready for hExecute or sExecute" 2>/dev/null || true
-   gh issue edit <N> --add-label tdd-plan-ready
+   gh label create human-approve-plan --color D93F0B --description "A TDD plan is posted; a human approves it with agent-should-execute" 2>/dev/null || true
+   gh issue edit <N> --add-label human-approve-plan
    ```
 
 ## Escalation Handling
@@ -230,11 +230,11 @@ If this command is invoked because `/hExecute` or `/sExecute` escalated, build t
 4. **Compose the revised plan.** Start the `### Tasks` list with those checked entries, in order, each copied unchanged (title line and sub-bullets) and still `- [x]`. After them, add, change or remove only the unfinished (`- [ ]`) tasks so that they address the blocker, numbering them on from the last kept task (kept Tasks 1–2 → the revised tasks start at Task 3). A box is `- [x]` only where the previous plan's comment has it `- [x]`. If a kept task's design must change, leave its entry and box as they are and add a new unfinished task that amends it; say so in the Notes slot. If that most recent escalation comment is signed `*Escalated by /hExecute …*` (match the prefix; the executor's signature line continues after the name), the revised plan recommends `/sExecute` and its reason names the escalation (`/hExecute escalated at Task 3; see the Escalation Required comment`); one signed `*Escalated by /sExecute …*` keeps `/sExecute`.
 5. **Fill the Notes slot.** Write `**Kept from the previous plan:**` as the first line under `### Notes`: the kept tasks (`Task 1, Task 2`), or `none (no task was checked)` when the previous plan had no `- [x]` task.
 6. Post the revised plan as a new comment (same command as Step 5).
-7. Remove the `tdd-escalation` label: `gh issue edit <N> --remove-label tdd-escalation || true` — if it fails (e.g., the label was already removed), continue and note it in the output
+7. Remove the `agent-escalation` label: `gh issue edit <N> --remove-label agent-escalation || true` — if it fails (e.g., the label was already removed), continue and note it in the output
 
 ## When You Are Blocked
 
-This applies to every run, first plan or revision. If the plan cannot be written because a decision or piece of information is missing (the issue or a comment says to ask, or the requirements conflict), post this comment and stop. Do not post a `## TDD Plan` and do not set `tdd-plan-ready`. Use this heading, not `### Escalation Required`: that one marks an executor escalation, and Escalation Handling reads it as a request to revise an existing plan.
+This applies to every run, first plan or revision. If the plan cannot be written because a decision or piece of information is missing (the issue or a comment says to ask, or the requirements conflict), post this comment and stop. Do not post a `## TDD Plan` and do not set `human-approve-plan`. Use this heading, not `### Escalation Required`: that one marks an executor escalation, and Escalation Handling reads it as a request to revise an existing plan.
 
 ```bash
 body="$(mktemp)"   # never a fixed /tmp path: planners run concurrently and would clobber
@@ -250,10 +250,10 @@ COMMENT
 gh issue comment <N> --body-file "$body" && rm -f "$body"
 ```
 
-If the issue carries `tdd-escalation` (this run is a revision), remove it: the blocker is now a human's to answer, and leaving the label would dispatch this planner again.
+If the issue carries `agent-escalation` (this run is a revision), remove it: the blocker is now a human's to answer, and leaving the label would dispatch this planner again.
 
 ```bash
-gh issue edit <N> --remove-label tdd-escalation || true
+gh issue edit <N> --remove-label agent-escalation || true
 ```
 
 Then report: "Planning is blocked on issue #<N>." Say nothing about re-running or re-labelling; that is the dispatcher's business.
@@ -264,9 +264,9 @@ This skill may run under `claude -p` or a dispatcher with no human to answer. Th
 
 - There is nobody to ask. When blocked, post the blocked comment (see When You Are Blocked) and stop. Never wait for input.
 - Work on the branch and worktree you were started in. Never create, switch or delete branches.
-- Set only the result labels this skill owns: `tdd-plan-ready` and `tdd-escalation`. Any `agent-*` label and `needs-human` belong to whoever dispatched you.
+- Set only the result labels this skill owns: `human-approve-plan` and `agent-escalation`. Any `agent-*` label and `human-unblock` belong to whoever dispatched you.
 - Never merge.
-- Finish by leaving the artifact the caller checks for: a comment starting `## TDD Plan` plus `tdd-plan-ready`; when blocked, a comment starting `### Planner Blocked`, no `tdd-plan-ready`, and `tdd-escalation` removed.
+- Finish by leaving the artifact the caller checks for: a comment starting `## TDD Plan` plus `human-approve-plan`; when blocked, a comment starting `### Planner Blocked`, no `human-approve-plan`, and `agent-escalation` removed.
 
 ## Output
 

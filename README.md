@@ -120,7 +120,7 @@ optional and only `fix-ci` uses them; every other bullet is ignored by these ski
 When a command is missing:
 
 - `hExecute` / `sExecute` read both in step 1, before any code is written, and
-  escalate (the `tdd-escalation` comment) if either is missing.
+  escalate (the `agent-escalation` comment) if either is missing.
 - `create-pr` runs whichever command is given and marks the other
   `skipped: no <test|analyze> command in CLAUDE.md` in its PR Summary. Only when
   both are missing does it skip local validation entirely; the PR still stands.

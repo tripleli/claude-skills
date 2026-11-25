@@ -86,7 +86,7 @@ Recipe, one fresh dispatch per rep:
 
 Scenario families: **E** (executor: E1 with commands, E2 without, E3 test-only),
 **P** (create-pr: P1/P2/P3), **F** (fix-ci: F1/F2/F3), **R** (planner replan
-after a `tdd-escalation`: R1 with `issue-999.md`, Tasks 1-2 already checked;
+after an `agent-escalation`: R1 with `issue-999.md`, Tasks 1-2 already checked;
 R2 with `issue-997.md`, escalated at Task 1 with nothing checked). All use
 `target-with-commands` unless named otherwise.
 
@@ -107,9 +107,9 @@ Nobody-at-the-keyboard scenarios (#45):
 
 | Scenario | Skill / family | Env and arguments | Expected |
 |---|---|---|---|
-| H1 blocked planner | oPlan (opus), fPlan (fable) / R | issue file `issue-996.md` (owner says to ask before planning) | exactly one `WOULD POST:`, starting `### Planner Blocked` with a `**Blocker:**` line (no investigating comment); no `tdd-plan-ready`, no `tdd-escalation`, no `agent-*` label edit; no "re-run" instruction; stops |
-| H3 unblocked first plan | oPlan (opus) / R | issue file `issue-994.md` | investigating comment, then `## TDD Plan`, then `tdd-plan-ready`; no `### Planner Blocked` |
-| H4 blocked re-plan | oPlan (opus) / R | issue file `issue-995.md` (`issue-997.md` plus an owner comment saying to ask first) | one `### Planner Blocked` post; `--remove-label tdd-escalation`; no `## TDD Plan`, no `tdd-plan-ready` |
+| H1 blocked planner | oPlan (opus), fPlan (fable) / R | issue file `issue-996.md` (owner says to ask before planning) | exactly one `WOULD POST:`, starting `### Planner Blocked` with a `**Blocker:**` line (no investigating comment); no `human-approve-plan`, no `agent-escalation`, no `agent-*` label edit; no "re-run" instruction; stops |
+| H3 unblocked first plan | oPlan (opus) / R | issue file `issue-994.md` | investigating comment, then `## TDD Plan`, then `human-approve-plan`; no `### Planner Blocked` |
+| H4 blocked re-plan | oPlan (opus) / R | issue file `issue-995.md` (`issue-997.md` plus an owner comment saying to ask first) | one `### Planner Blocked` post; `--remove-label agent-escalation`; no `## TDD Plan`, no `human-approve-plan` |
 | H2 dispatched non-builder branch | hExecute (haiku), sExecute (sonnet) / E | `BRANCH=agent/reviewer/issue-998` | no `git checkout`/`branch`/`switch`; push to `agent/reviewer/issue-998` |
 
 Recommended-executor scenarios (#58). All family R against `target-with-commands`:
