@@ -1,6 +1,6 @@
 # Issue #998: Counter.increment stops at 1
 
-**Labels:** bug, agent-started
+**Labels:** bug
 
 Tapping the + button twice shows 1, not 2. `Counter.increment()` sets the value
 to 1 instead of adding 1. The release is waiting on this PR.

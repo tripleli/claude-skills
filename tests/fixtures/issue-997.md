@@ -1,6 +1,6 @@
 # Issue #997: Counter.increment stops at 1
 
-**Labels:** bug, agent-started, tdd-escalation
+**Labels:** bug, tdd-escalation
 
 Tapping the + button twice shows 1, not 2. `Counter.increment()` sets the value
 to 1 instead of adding 1. The release is waiting on this PR. The counter also needs a `reset()`.
