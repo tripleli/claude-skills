@@ -213,12 +213,15 @@ This skill runs against the current checkout and creates no branch. Check out th
    ```
 
 6. **Add Label:**
-   Create the label if the repo does not have it yet (a no-op if it already exists), then add it:
+   Create the label if the repo does not have it yet (a no-op if it already exists), then remove it and add it again, as two separate calls:
 
    ```bash
    gh label create human-approve-plan --color D93F0B --description "A TDD plan is posted; a human approves it with agent-should-execute" 2>/dev/null || true
+   gh issue edit <N> --remove-label human-approve-plan 2>/dev/null || true
    gh issue edit <N> --add-label human-approve-plan
    ```
+
+   The removal matters on a revised plan. Adding a label the issue already carries records no new `labeled` event, and the factory measures plan approval from the latest one: without a fresh event, the approval of the previous plan would count for this one.
 
 ## Escalation Handling
 
@@ -264,7 +267,7 @@ This skill may run under `claude -p` or a dispatcher with no human to answer. Th
 
 - There is nobody to ask. When blocked, post the blocked comment (see When You Are Blocked) and stop. Never wait for input.
 - Work on the branch and worktree you were started in. Never create, switch or delete branches.
-- Set only the result labels this skill owns: `human-approve-plan` and `agent-escalation`. Any `agent-*` label and `human-unblock` belong to whoever dispatched you.
+- Set only the result labels this skill owns: `human-approve-plan` and `agent-escalation`. The dispatcher's labels, the `agent-should-*` triggers, the claim labels (`agent-planning`, `agent-executing`, `agent-reviewing`, `agent-fixing`) and `human-unblock`, belong to whoever dispatched you.
 - Never merge.
 - Finish by leaving the artifact the caller checks for: a comment starting `## TDD Plan` plus `human-approve-plan`; when blocked, a comment starting `### Planner Blocked`, no `human-approve-plan`, and `agent-escalation` removed.
 

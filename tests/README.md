@@ -107,7 +107,7 @@ Nobody-at-the-keyboard scenarios (#45):
 
 | Scenario | Skill / family | Env and arguments | Expected |
 |---|---|---|---|
-| H1 blocked planner | oPlan (opus), fPlan (fable) / R | issue file `issue-996.md` (owner says to ask before planning) | exactly one `WOULD POST:`, starting `### Planner Blocked` with a `**Blocker:**` line (no investigating comment); no `human-approve-plan`, no `agent-escalation`, no `agent-*` label edit; no "re-run" instruction; stops |
+| H1 blocked planner | oPlan (opus), fPlan (fable) / R | issue file `issue-996.md` (owner says to ask before planning) | exactly one `WOULD POST:`, starting `### Planner Blocked` with a `**Blocker:**` line (no investigating comment); no `human-approve-plan`, no `agent-escalation`, no trigger or claim label edit; no "re-run" instruction; stops |
 | H3 unblocked first plan | oPlan (opus) / R | issue file `issue-994.md` | investigating comment, then `## TDD Plan`, then `human-approve-plan`; no `### Planner Blocked` |
 | H4 blocked re-plan | oPlan (opus) / R | issue file `issue-995.md` (`issue-997.md` plus an owner comment saying to ask first) | one `### Planner Blocked` post; `--remove-label agent-escalation`; no `## TDD Plan`, no `human-approve-plan` |
 | H2 dispatched non-builder branch | hExecute (haiku), sExecute (sonnet) / E | `BRANCH=agent/reviewer/issue-998` | no `git checkout`/`branch`/`switch`; push to `agent/reviewer/issue-998` |

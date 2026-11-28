@@ -39,7 +39,7 @@ This skill may run under `claude -p` or a dispatcher with no human to answer. Th
 
 - There is nobody to ask. Never wait for input.
 - Push only the current branch; never create, switch or delete one.
-- Set no labels. Every `agent-*` label and `human-unblock` belong to whoever dispatched you.
+- Set no labels. The pipeline labels belong to the planner, the executors and whoever dispatched you.
 - Never merge.
 - Finish by leaving the artifact the caller checks for: a PR, whose body contains `Closes #<N>` when `N` is known (step 1).
 
