@@ -142,6 +142,8 @@ This skill runs against the current checkout and creates no branch. Check out th
    - this is a revision after an `agent-escalation` and the most recent `### Escalation Required` comment is signed `*Escalated by /hExecute …*` (see Escalation Handling). Older escalations in the issue's history do not count.
    Otherwise choose `/hExecute`. The reason names the task(s) that decided it (`tasks 3–5 refactor a cross-module interface`; `all tasks are single-file edits with plain assertions`). Use the same executor in the section, the footer and the Output step.
 
+   **Keep every task inside the target repo.** An executor works only in this checkout, and under the factory it can do nothing else: its GitHub token is scoped to the target repo, and its permission settings allow only the `gh` and `git` commands the executor skills use (no `gh issue create`, no `gh issue list`). So a task may change files in this repo and use `gh` on this repo's issue and PR, nothing more. Work that has to happen elsewhere, such as an issue or change in another repo, is not a task. List it under `**Outside this repo:**` in the Notes, for a human to pick up, and plan the in-repo tasks so they don't wait on it.
+
 5. **Post Plan to GitHub:**
    Write the plan to a temp file, then post it as a comment with `gh`. Use `mktemp` — never a fixed `/tmp` path, since planners run concurrently and would clobber each other. `--body-file` (not `--body`) avoids shell-quoting problems with backticks and `$` in plan text. Run all of it as **one** Bash call — shell variables do not survive between calls — and keep the heredoc delimiter quoted (`'PLAN'`) so backticks and `$` stay literal:
 
@@ -205,6 +207,7 @@ This skill runs against the current checkout and creates no branch. Check out th
 
    ### Notes
    **Kept from the previous plan:** <Task N, Task M | none (first plan) | none (no task was checked)>
+   **Outside this repo:** <follow-ups for a human, each naming the repo | none>
    Planned against: <branch>@<short sha>
    <architectural decisions or considerations>
 
@@ -230,8 +233,8 @@ If this command is invoked because `/hExecute` or `/sExecute` escalated, build t
 1. **Read the blocker.** From the comments fetched in step 1, read the most recent `### Escalation Required` comment. Its **Blocker** is what the revision must address.
 2. **Locate the previous plan.** In the same step-1 output, take the most recent comment whose body **starts with** `## TDD Plan` (the same predicate `/hExecute` step 1 uses). Its body is already in hand; no further `gh` call is needed.
 3. **List its checked tasks.** Every `- [x]` task entry is finished work, in order.
-4. **Compose the revised plan.** Start the `### Tasks` list with those checked entries, in order, each copied unchanged (title line and sub-bullets) and still `- [x]`. After them, add, change or remove only the unfinished (`- [ ]`) tasks so that they address the blocker, numbering them on from the last kept task (kept Tasks 1–2 → the revised tasks start at Task 3). A box is `- [x]` only where the previous plan's comment has it `- [x]`. If a kept task's design must change, leave its entry and box as they are and add a new unfinished task that amends it; say so in the Notes slot. If that most recent escalation comment is signed `*Escalated by /hExecute …*` (match the prefix; the executor's signature line continues after the name), the revised plan recommends `/sExecute` and its reason names the escalation (`/hExecute escalated at Task 3; see the Escalation Required comment`); one signed `*Escalated by /sExecute …*` keeps `/sExecute`.
-5. **Fill the Notes slot.** Write `**Kept from the previous plan:**` as the first line under `### Notes`: the kept tasks (`Task 1, Task 2`), or `none (no task was checked)` when the previous plan had no `- [x]` task.
+4. **Compose the revised plan.** Start the `### Tasks` list with those checked entries, in order, each copied unchanged (title line and sub-bullets) and still `- [x]`. After them, add, change or remove only the unfinished (`- [ ]`) tasks so that they address the blocker, numbering them on from the last kept task (kept Tasks 1–2 → the revised tasks start at Task 3). A box is `- [x]` only where the previous plan's comment has it `- [x]`. If a kept task's design must change, leave its entry and box as they are and add a new unfinished task that amends it; say so in the Notes slot. If the blocker is work outside the target repo (see **Keep every task inside the target repo** in step 4), don't re-plan it as a task: drop it from the tasks and list it under `**Outside this repo:**`. If that most recent escalation comment is signed `*Escalated by /hExecute …*` (match the prefix; the executor's signature line continues after the name), the revised plan recommends `/sExecute` and its reason names the escalation (`/hExecute escalated at Task 3; see the Escalation Required comment`); one signed `*Escalated by /sExecute …*` keeps `/sExecute`.
+5. **Fill the Notes slot.** Write `**Kept from the previous plan:**` as the first line under `### Notes`: the kept tasks (`Task 1, Task 2`), or `none (no task was checked)` when the previous plan had no `- [x]` task. The `**Outside this repo:**` line follows it.
 6. Post the revised plan as a new comment (same command as Step 5).
 7. Remove the `agent-escalation` label: `gh issue edit <N> --remove-label agent-escalation || true` — if it fails (e.g., the label was already removed), continue and note it in the output
 
