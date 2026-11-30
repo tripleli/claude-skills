@@ -77,6 +77,5 @@ Changes from the review:
 
 Not changed: with the swap gone, a hand run of `/create-pr` sets no
 `ready-for-review`. Only dispatchers add `agent-started`
-(`execute-tagged-issues` step 5 makes the swap itself). No factory route
-serves `ready-for-review`; the label is only a status for a human to read, so
-no hand-run path is stranded.
+(`execute-tagged-issues` step 5 makes the swap itself). Nothing
+dispatches on `ready-for-review` any more, so no hand-run path is stranded.
