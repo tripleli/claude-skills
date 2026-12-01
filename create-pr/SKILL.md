@@ -15,6 +15,9 @@ Create a GitHub PR immediately, then run tests and linter locally. Push any fixe
      3. Otherwise there is no `N`: write no `Closes` line and say so in the
         summary rather than guessing a number.
    - Generate PR title and body, use project PR template if available.
+    Also follow any rules about the PR title or description in the target
+    repo's `CLAUDE.md` (any section, not only `## Commands`), including a
+    check a rule says to run before posting.
      When `N` is known, the body MUST contain `Closes #<N>`. This is the
      GitHub-native issue↔PR link that both the factory and the human read,
      and merging the PR closes the issue.

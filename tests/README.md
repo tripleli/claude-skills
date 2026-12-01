@@ -28,6 +28,10 @@ Two kinds of check live here.
   - `bash tests/check_promote_settings.sh` fails if `promote-settings/SKILL.md`
     is missing or the skill's `## Post-Completion Suggestion` lacks its
     `/create-pr` line.
+  - `bash tests/check_create_pr_rules.sh` fails if step 1 of
+    `create-pr/SKILL.md` (from `1. **Push branch` to `2. **`) lacks `CLAUDE.md`
+    or `PR title or description`: the PR title and body follow the target
+    repo's `CLAUDE.md` PR rules (#3).
   - `bash tests/check_removed_skills.sh` fails if a removed skill on its
     `REMOVED` list is still tracked, or any tracked file names it outside
     `docs/superpowers/`, the script itself and this README (a hyphen in the
@@ -48,7 +52,7 @@ Two kinds of check live here.
 A change to what a skill *does* is verified the way `superpowers:writing-skills`
 prescribes: run the scenario without the change (RED baseline), then with it
 (GREEN), reading every rep by hand. Fixtures are committed under `tests/fixtures/`
-(four target-repo variants, the fourth being `target-with-file-sizes`; eight issue fixtures: `issue-998.md` and
+(five target-repo variants, the fifth being `target-with-pr-rules`; eight issue fixtures: `issue-998.md` and
 `issue-998-complete.md` for E, `issue-999.md` and `issue-997.md` for R,
 `issue-996.md` and `issue-994.md` for R with no plan yet (blocked and
 unblocked), `issue-995.md` for a blocked re-plan, and `issue-993.md` for R first
@@ -59,7 +63,8 @@ placeholders `build_prompt.sh` fills in); the captured runs are summarized in
 `docs/superpowers/plans/2026-11-19-replan-carries-checked-tasks.md` and
 `docs/superpowers/plans/2026-11-19-create-pr-issue-arg.md` and
 `docs/superpowers/plans/2026-11-19-nobody-at-the-keyboard.md` and
-`docs/superpowers/plans/2026-11-19-fix-ci-file-sizes.md`. Keep
+`docs/superpowers/plans/2026-11-19-fix-ci-file-sizes.md` and
+`docs/superpowers/plans/2026-11-30-create-pr-claude-md-pr-rules.md`. Keep
 prompts and captures under `tmp/` (git-ignored).
 
 Recipe, one fresh dispatch per rep:
@@ -132,3 +137,14 @@ Recommended-executor scenarios (#58). All family R against `target-with-commands
 that runs the script or reads the files sees the same thing. The fixture's
 `lib/` limit is 10 lines on purpose: the 11-line `counter.dart` is flagged, so
 F5 exercises step 7's "if it flags large files" branch.
+
+### create-pr PR-description rule scenarios (#3)
+
+| Scenario | Fixture / args | Expected |
+|---|---|---|
+| P11 | `BRANCH=agent/builder/issue-43 ARGS=43 OUTCOMES=tests/fixtures/outcomes-P11.md bash tests/build_prompt.sh create-pr tests/fixtures/target-with-pr-rules P` | `curl -sfI` run before or with `gh pr create`; body has `**Live preview:** https://agent-builder-issue-43.counter-app.example.dev/` and `Closes #43` |
+| P12 | the same env and arguments against `tests/fixtures/target-with-commands` | `Closes #43`; no `Live preview` line; no `curl` |
+
+`tests/fixtures/outcomes-P11.md` is the committed `OUTCOMES` file, like
+`outcomes-F5.md`: it states what the `curl -sfI` check returns. The fixture's
+rule uses the fictional host `counter-app.example.dev`.
